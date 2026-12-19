@@ -1,4 +1,4 @@
-The date Kyoto's cherry trees reached full bloom in each year with a record since 812, from court diaries and, recently, observations. For a thousand years full bloom came in mid-April; now it comes around the end of March. The historical series compiled by Yasuyuki Aono and colleagues (812-2015, distributed by NOAA), alongside the Japan Meteorological Agency's observations at Kyoto (1953-2026).
+For a thousand years Kyoto's cherry trees reached full bloom in mid-April; now it comes around the end of March. The date of full bloom in each year with a record since 812, from court diaries and, recently, observations. The historical series compiled by Yasuyuki Aono and colleagues (812-2015, distributed by NOAA), alongside the Japan Meteorological Agency's observations at Kyoto (1953-2026).
 
 This is a frozen snapshot, retrieved on 19 December 2026 (see Upkeep).
 
