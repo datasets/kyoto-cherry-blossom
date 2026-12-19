@@ -1,0 +1,262 @@
+{
+  "name": "kyoto-cherry-blossom",
+  "title": "Kyoto cherry blossom dates since 812",
+  "description": "The date Kyoto's cherry trees reached full bloom in each year with a record since 812, from court diaries and, recently, observations. For a thousand years full bloom came in mid-April; now it comes around the end of March.",
+  "keywords": [
+    "kyoto cherry blossom",
+    "cherry blossom dates",
+    "sakura full bloom",
+    "phenology climate change",
+    "1200 years cherry blossom",
+    "aono kyoto series"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "JMA observations (jma_ columns): Japan Meteorological Agency website Terms of Use, which \"are compatible with the Creative Commons Attribution License 4.0\". Source: Japan Meteorological Agency.",
+      "path": "https://www.jma.go.jp/jma/en/copyright.html"
+    },
+    {
+      "name": "NOAA WDS Paleo terms",
+      "title": "Historical series (historical_ columns): distributed by NOAA's World Data Service for Paleoclimatology for free use; cite the publications (Aono and Kazui 2008; Aono and Saito 2010) and the online resource.",
+      "path": "https://www.ncei.noaa.gov/access/paleo-search/study/26430"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Aono, Y. et al., Full-flowering dates of Japanese cherry at Kyoto, 801-2015 (KyotoFullFlower7.xls, latest version 12 June 2012), NOAA WDS Paleo study 26430",
+      "path": "https://www.ncei.noaa.gov/pub/data/paleo/historical/phenology/japan/LatestVersion/KyotoFullFlower7.xls"
+    },
+    {
+      "title": "NOAA WDS Paleo, Kyoto, Japan 1,200 Year Cherry Tree Flowering Dates and March Temperature Reconstructions (study page)",
+      "path": "https://www.ncei.noaa.gov/access/paleo-search/study/26430"
+    },
+    {
+      "title": "Japan Meteorological Agency, full-bloom dates of cherry trees (さくらの満開日), 1953-2026",
+      "path": "https://www.data.jma.go.jp/sakura/data/sakura004_07.html"
+    }
+  ],
+  "upkeep": {
+    "mode": "frozen",
+    "snapshot": "2026-12-19"
+  },
+  "status": "enriched",
+  "resources": [
+    {
+      "path": "data/kyoto-cherry-blossom.csv",
+      "name": "full-bloom",
+      "title": "Full-bloom dates of cherry trees at Kyoto by year, 801-2026",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year (CE)."
+          },
+          {
+            "name": "historical_doy",
+            "type": "integer",
+            "description": "Historical series: full-flowering day of year (1 January = 1). Empty where there is no record.",
+            "unit": "day of year"
+          },
+          {
+            "name": "historical_date",
+            "type": "string",
+            "description": "Historical series: full-flowering date as MM-DD (Gregorian, as converted by the compilers)."
+          },
+          {
+            "name": "historical_source_code",
+            "type": "integer",
+            "description": "Study that added the date (codes 1-8 of the source file; see README)."
+          },
+          {
+            "name": "historical_data_type",
+            "type": "string",
+            "description": "Kind of record behind the date, e.g. 'diary: blossom-viewing party' or 'modern observation (from the 1880s)'."
+          },
+          {
+            "name": "historical_reference",
+            "type": "string",
+            "description": "Name of the old document or source, as given (e.g. NIHON-KOKI; NEWS-PAPER(ARASHIYAMA))."
+          },
+          {
+            "name": "jma_doy",
+            "type": "integer",
+            "description": "JMA Kyoto observatory specimen tree: full-bloom day of year, 1953-2026.",
+            "unit": "day of year"
+          },
+          {
+            "name": "jma_date",
+            "type": "date",
+            "description": "JMA Kyoto observatory specimen tree: full-bloom date."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "bloom-dates",
+      "title": "Kyoto's cherry trees now reach full bloom about two weeks earlier than for most of the past 1,200 years",
+      "description": "Full-bloom date at Kyoto each year with a record, 812-2026: the historical series (grey dots, with a moving average of 51 records as a line) and the Japan Meteorological Agency's observatory tree from 1953 (black). The earliest dates on record are 24 March 2023 (JMA) and 27 March 1409 (historical).",
+      "resources": [
+        "full-bloom"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 360,
+        "transform": [
+          {
+            "fold": [
+              "historical_doy",
+              "jma_doy"
+            ],
+            "as": [
+              "series",
+              "v"
+            ]
+          },
+          {
+            "filter": "datum.v != null && datum.v !== ''"
+          },
+          {
+            "calculate": "toNumber(datum.v)",
+            "as": "doy"
+          },
+          {
+            "calculate": "toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "datum.series === 'historical_doy' ? 'Historical records' : 'JMA observatory'",
+            "as": "Series"
+          },
+          {
+            "window": [
+              {
+                "op": "mean",
+                "field": "doy",
+                "as": "avg50"
+              }
+            ],
+            "frame": [
+              -25,
+              25
+            ],
+            "sort": [
+              {
+                "field": "yr"
+              }
+            ],
+            "groupby": [
+              "Series"
+            ]
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "circle",
+              "size": 10,
+              "opacity": 0.6
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "title": null,
+                "axis": {
+                  "format": "d"
+                },
+                "scale": {
+                  "domain": [
+                    800,
+                    2030
+                  ]
+                }
+              },
+              "y": {
+                "field": "doy",
+                "type": "quantitative",
+                "title": "Full-bloom date",
+                "scale": {
+                  "domain": [
+                    80,
+                    125
+                  ]
+                },
+                "axis": {
+                  "values": [
+                    80,
+                    90,
+                    100,
+                    110,
+                    120
+                  ],
+                  "labelExpr": "{'80':'21 Mar','90':'31 Mar','100':'10 Apr','110':'20 Apr','120':'30 Apr'}[datum.label]"
+                }
+              },
+              "color": {
+                "field": "Series",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "domain": [
+                    "Historical records",
+                    "JMA observatory"
+                  ],
+                  "range": [
+                    "#8b929d",
+                    "#111827"
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "yr",
+                  "title": "Year"
+                },
+                {
+                  "field": "Series"
+                },
+                {
+                  "field": "doy",
+                  "title": "Day of year"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.Series === 'Historical records'"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2,
+              "color": "#4c6a92"
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative"
+              },
+              "y": {
+                "field": "avg50",
+                "type": "quantitative"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
